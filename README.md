@@ -1,5 +1,8 @@
 # Condominaria Express
 
+[![CI](https://github.com/domgaga79/condominaria/actions/workflows/ci.yml/badge.svg)](https://github.com/domgaga79/condominaria/actions/workflows/ci.yml)
+
+
 Sistema de gestão de condomínios com painel administrativo e portal do morador. A interface usa React e Vite. A API usa NestJS e Prisma.
 
 ## Telas principais
@@ -24,3 +27,7 @@ As capturas usam dados fictícios do ambiente de demonstração.
 ## Frontend
 
 Execute `npm ci` e `npm run build` em `condominaria-express-web/` para gerar o portal. Os atalhos de demonstração aparecem ao configurar os e-mails de teste nas variáveis `VITE_DEMO_EMAIL_*`. Informe a senha no formulário de login.
+
+## Integração contínua
+
+O CI valida o schema Prisma, gera o client e compila a API NestJS; também compila o portal React/Vite e roda ESLint. Usa Node.js 22 e os arquivos de lock. A URL do banco é fictícia, apenas para validar o schema, sem conexão ou migrações. Não executa o smoke HTTP, não publica o portal e não realiza deploy. Consulte [GitHub Actions](https://github.com/domgaga79/condominaria/actions/workflows/ci.yml) para acompanhar os resultados.
