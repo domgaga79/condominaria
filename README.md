@@ -1,5 +1,7 @@
 # Condominaria Express
 
+[Guia de instalação, arquitetura e homologação](docs/ARQUITETURA.md)
+
 [![CI](https://github.com/domgaga79/condominaria/actions/workflows/ci.yml/badge.svg)](https://github.com/domgaga79/condominaria/actions/workflows/ci.yml)
 
 
