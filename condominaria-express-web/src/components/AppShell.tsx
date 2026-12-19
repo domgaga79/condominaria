@@ -565,12 +565,7 @@ return () => {
       ),
     );
 
-    try {
-      
-    } catch {
-      // Mantém a leitura local/otimista. O usuário não deve perder a marcação
-      // quando a persistência falhar temporariamente.
-    }
+    // Mantém a marcação local/otimista; não há chamada remota neste fluxo.
   }
 
   async function marcarTodasNotificacoesComoLidas(ids: string[]) {
@@ -597,11 +592,7 @@ return () => {
       return;
     }
 
-    try {
-      
-    } catch {
-      // Mantém a leitura local/otimista. O fallback local garante a experiência.
-    }
+    // Mantém a marcação local/otimista; não há chamada remota neste fluxo.
   }
 
   const exibirBotaoAdminPortal =

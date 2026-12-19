@@ -29,7 +29,9 @@ import { useSearchShortcut } from '../hooks/useSearchShortcut';
 import { ApiError, apiRequest } from '../lib/api';
 import { obterMoradorAtivo } from '../lib/portal';
 
-function listaSeguraPortal<T = any>(valor: unknown): T[] {
+function listaSeguraPortal<T>(valor: T[] | null | undefined): T[];
+function listaSeguraPortal<T = unknown>(valor: unknown): T[];
+function listaSeguraPortal<T>(valor: unknown): T[] {
   const votacoesAbertasExtraidas = extrairVotacoesAbertasPortal(valor);
 
   if (votacoesAbertasExtraidas.length > 0) {
@@ -65,7 +67,7 @@ if (Array.isArray(valor)) {
   return [];
 }
 
-function extrairVotacoesAbertasPortal(valor: unknown): any[] {
+function extrairVotacoesAbertasPortal(valor: unknown): unknown[] {
   if (Array.isArray(valor)) {
     return valor;
   }
@@ -78,7 +80,7 @@ function extrairVotacoesAbertasPortal(valor: unknown): any[] {
 
   for (const chave of ['itens', 'votacoes', 'votacoesAbertas', 'abertas']) {
     if (Array.isArray(obj[chave])) {
-      return obj[chave] as any[];
+      return obj[chave] as unknown[];
     }
   }
 
@@ -126,7 +128,7 @@ function paginacaoInicial(): PaginacaoState {
   };
 }
 
-function normalizarListaPaginada<T>(resposta: T[] | ApiListResponse<T> | Record<string, unknown>) {
+function normalizarListaPaginada(resposta: VotacaoAbertaPortal[] | ApiListResponse<VotacaoAbertaPortal> | Record<string, unknown>) {
   if (Array.isArray(resposta)) {
     return {
       items: resposta,
@@ -139,11 +141,11 @@ function normalizarListaPaginada<T>(resposta: T[] | ApiListResponse<T> | Record<
     };
   }
 
-  const objeto = (resposta ?? {}) as ApiListResponse<T> & {
-    itens?: T[];
-    votacoes?: T[];
-    votacoesAbertas?: T[];
-    abertas?: T[];
+  const objeto = (resposta ?? {}) as ApiListResponse<VotacaoAbertaPortal> & {
+    itens?: VotacaoAbertaPortal[];
+    votacoes?: VotacaoAbertaPortal[];
+    votacoesAbertas?: VotacaoAbertaPortal[];
+    abertas?: VotacaoAbertaPortal[];
   };
 
   const items =
@@ -154,7 +156,7 @@ function normalizarListaPaginada<T>(resposta: T[] | ApiListResponse<T> | Record<
     objeto.abertas ??
     [];
 
-  const itemsNormalizados = items.map((item: any) =>
+  const itemsNormalizados = items.map((item) =>
     item && typeof item === 'object'
       ? normalizarVotacaoAbertaPortal(item)
       : item,
@@ -179,7 +181,7 @@ function normalizarListaPaginada<T>(resposta: T[] | ApiListResponse<T> | Record<
 }
 
 
-function normalizarVotacaoAbertaPortal<T extends Record<string, any>>(votacao: T): T {
+function normalizarVotacaoAbertaPortal(votacao: VotacaoAbertaPortal): VotacaoAbertaPortal {
   return {
     ...votacao,
     votos: listaSeguraPortal(votacao?.votos),
@@ -203,6 +205,21 @@ type EstadoPagina = {
   unidades: UnidadeDisponivelPortal[];
   votacoes: VotacaoAbertaPortal[];
   assembleias: AssembleiaPortal[];
+};
+
+type VotoParticipacaoPortal = {
+  id?: number;
+  unidadeId: number;
+  opcaoId?: number;
+  registradoEm?: string | null;
+};
+
+type VotacaoCompat = VotacaoAbertaPortal & {
+  votoMorador?: VotoParticipacaoPortal | null;
+  votoAtual?: VotoParticipacaoPortal | null;
+  meuVoto?: VotoParticipacaoPortal | null;
+  jaVotou?: boolean;
+  registradoEm?: string | null;
 };
 
 type FormularioVoto = {
@@ -358,8 +375,8 @@ function normalizarBusca(valor: string) {
     .trim();
 }
 
-function buscarOpcao(opcoes: OpcaoVotacaoPortal[], opcaoId: number) {
-  return opcoes.find((opcao: any) => opcao.id === opcaoId);
+function buscarOpcao(opcoes: OpcaoVotacaoPortal[], opcaoId: number | undefined) {
+  return opcoes.find((opcao) => opcao.id === opcaoId);
 }
 
 function mensagemErroAmigavel(error: unknown, fallback: string) {
@@ -640,10 +657,10 @@ export function VotacoesPage() {
         setPaginacao(paginacaoResposta);
 
         const unidadePrincipal =
-          unidades.find((item: any) => item.principal) ?? unidades[0];
+          unidades.find((item) => item.principal) ?? unidades[0];
 
         const formulariosIniciais = Object.fromEntries(
-          votacoesNormalizadas.map((votacao: any) => [
+          votacoesNormalizadas.map((votacao) => [
             votacao.id,
             {
               unidadeId: unidadePrincipal ? String(unidadePrincipal.unidade.id) : '',
@@ -734,38 +751,39 @@ export function VotacoesPage() {
   }
 
   function votacaoTemVotoDoMorador(votacao: VotacaoAbertaPortal) {
-    const unidadesDoMorador = listaSeguraPortal(estado.unidades).map((item: any) => item.unidade.id);
+    const unidadesDoMorador = listaSeguraPortal(estado.unidades).map((item) => item.unidade.id);
     return listaSeguraPortal(votacao.votos).some((voto) => unidadesDoMorador.includes(voto.unidadeId));
   }
 
-  function votoDaUnidade(votacao: VotacaoAbertaPortal, unidadeId: string) {
+  function votoDaUnidade(votacao: VotacaoAbertaPortal, unidadeId: string): VotoParticipacaoPortal | null {
+    const compat = votacao as VotacaoCompat;
     const id = Number(unidadeId);
     if (!id) {
       return null;
     }
 
     const votos = listaSeguraPortal(votacao.votos);
-    const votoNaLista = votos.find((voto: any) => Number(voto.unidadeId) === id);
+    const votoNaLista = votos.find((voto) => Number(voto.unidadeId) === id);
 
     if (votoNaLista) {
       return votoNaLista;
     }
 
     const votoMorador =
-      (votacao as any).votoMorador ??
-      (votacao as any).votoAtual ??
-      (votacao as any).meuVoto ??
+      compat.votoMorador ??
+      compat.votoAtual ??
+      compat.meuVoto ??
       null;
 
     if (votoMorador && Number(votoMorador.unidadeId) === id) {
       return votoMorador;
     }
 
-    if ((votacao as any).jaVotou === true && listaSeguraPortal(estado.unidades).length === 1) {
+    if (compat.jaVotou === true && listaSeguraPortal(estado.unidades).length === 1) {
       return {
         id: 0,
         unidadeId: id,
-        registradoEm: (votacao as any).registradoEm ?? null,
+        registradoEm: compat.registradoEm ?? null,
       };
     }
 
@@ -776,7 +794,7 @@ export function VotacoesPage() {
     const busca = normalizarBusca(filtros.busca);
 
     return [...listaSeguraPortal(estado.votacoes)]
-      .filter((votacao: any) => {
+      .filter((votacao) => {
         const possuiVoto = votacaoTemVotoDoMorador(votacao);
 
         if (filtros.situacao === 'VOTADAS' && !possuiVoto) {
@@ -798,7 +816,7 @@ export function VotacoesPage() {
             votacao.assembleia.titulo,
             votacao.pauta.titulo,
             votacao.pauta.descricao ?? '',
-            listaSeguraPortal(votacao.opcoes).map((opcao: any) => opcao.descricao).join(' '),
+            listaSeguraPortal(votacao.opcoes).map((opcao) => opcao.descricao).join(' '),
           ].join(' '),
         );
 
@@ -814,10 +832,10 @@ export function VotacoesPage() {
   }, [estado.votacoes, estado.unidades, filtros]);
 
   const votacoesEncerradas = useMemo<VotacaoEncerradaPortal[]>(() => {
-    return listaSeguraPortal(estado.assembleias).flatMap((assembleia: any) =>
+    return listaSeguraPortal(estado.assembleias).flatMap((assembleia) =>
         listaSeguraPortal(assembleia.pautas)
-          .filter((pauta: any) => pauta.votacao?.status === 'ENCERRADA')
-          .map((pauta: any) => ({
+          .filter((pauta) => pauta.votacao?.status === 'ENCERRADA')
+          .map((pauta) => ({
             votacaoId: pauta.votacao!.id,
             titulo: pauta.votacao!.titulo,
             encerradaEm: pauta.votacao!.encerradaEm,
@@ -835,7 +853,7 @@ export function VotacoesPage() {
   }, [estado.assembleias]);
 
   const resumo = useMemo(() => {
-    const votadas = listaSeguraPortal(estado.votacoes).filter((votacao: any) => votacaoTemVotoDoMorador(votacao)).length;
+    const votadas = listaSeguraPortal(estado.votacoes).filter((votacao) => votacaoTemVotoDoMorador(votacao)).length;
     const pendentes = Math.max(listaSeguraPortal(estado.votacoes).length - votadas, 0);
 
     return {
@@ -889,7 +907,7 @@ export function VotacoesPage() {
       opcaoId,
     );
     const unidadeSelecionada = listaSeguraPortal(estado.unidades).find(
-      (item: any) => item.unidade.id === unidadeId,
+      (item) => item.unidade.id === unidadeId,
     );
 
     setEstado((atual) => ({ ...atual, erro: '' }));
@@ -952,7 +970,7 @@ export function VotacoesPage() {
 
       setEstado((atual) => ({
         ...atual,
-        votacoes: listaSeguraPortal(atual.votacoes).map((item: any) => {
+        votacoes: listaSeguraPortal(atual.votacoes).map((item) => {
           if (item.id !== votacao.id) {
             return item;
           }
@@ -1011,10 +1029,10 @@ export function VotacoesPage() {
 
   function abrirComprovanteParticipacaoVoto(
     votacao: VotacaoAbertaPortal,
-    voto: VotacaoAbertaPortal['votos'][number],
+    voto: VotoParticipacaoPortal,
   ) {
     const unidade = listaSeguraPortal(estado.unidades).find(
-      (item: any) => item.unidade.id === voto.unidadeId,
+      (item) => item.unidade.id === voto.unidadeId,
     )?.unidade;
 
     const sanitizar = (valor: unknown) =>
@@ -1697,7 +1715,7 @@ export function VotacoesPage() {
               )
             ) : (
               <div className="mt-5 grid gap-5">
-                {votacoesFiltradas.map((votacao: any) => {
+                {votacoesFiltradas.map((votacao) => {
                   const formulario = formularios[votacao.id] ?? formularioInicial;
                   const votoRegistradoUnidade = votoDaUnidade(
                     votacao,
@@ -1811,7 +1829,7 @@ export function VotacoesPage() {
                                 className="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-100"
                               >
                                 <option value="">Selecione a unidade</option>
-                                {listaSeguraPortal(estado.unidades).map((unidade: any) => (
+                                {listaSeguraPortal(estado.unidades).map((unidade) => (
                                   <option key={unidade.unidade.id} value={unidade.unidade.id}>
                                     {unidade.unidade.identificador}
                                   </option>
@@ -1850,7 +1868,7 @@ export function VotacoesPage() {
 <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
                               Opções de voto
                             </p>
-                            {listaSeguraPortal(votacao.opcoes).map((opcao: any) => (
+                            {listaSeguraPortal(votacao.opcoes).map((opcao) => (
                               <label
                                 key={opcao.id}
                                 className={`flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition ${
@@ -1926,7 +1944,7 @@ export function VotacoesPage() {
               />
             ) : (
               <div className="grid gap-5">
-                {votacoesEncerradas.map((votacao: any) => {
+                {votacoesEncerradas.map((votacao) => {
                   const estadoResultado = resultadosEncerrados[votacao.votacaoId];
                   const estadoComprovante = comprovantesEncerrados[votacao.votacaoId];
 
@@ -2028,7 +2046,7 @@ export function VotacoesPage() {
                           </p>
 
                           <div className="mt-4 grid gap-3">
-                            {listaSeguraPortal(estadoResultado.resultado.opcoes).map((opcao: any) => (
+                            {listaSeguraPortal(estadoResultado.resultado.opcoes).map((opcao) => (
                               <article
                                 key={opcao.id}
                                 className="rounded-2xl border border-emerald-200 bg-white p-4"

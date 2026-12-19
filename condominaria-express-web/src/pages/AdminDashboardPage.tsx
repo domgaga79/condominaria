@@ -1056,11 +1056,9 @@ export function AdminDashboardPage() {
         </div>
 
 
-          {Boolean(
-            resumoOcorrencias.erro ||
+          {(resumoOcorrencias.erro ||
               resumoFinanceiroDashboard.erro ||
-              resumoGovernancaDashboard.erro,
-          ) ? (
+              resumoGovernancaDashboard.erro) ? (
             <div className="mt-5 rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold leading-6 text-amber-900 min-w-0 overflow-hidden max-w-full whitespace-normal break-words">
               Alguns indicadores não foram carregados completamente. Os módulos continuam acessíveis pelos atalhos abaixo.
             </div>

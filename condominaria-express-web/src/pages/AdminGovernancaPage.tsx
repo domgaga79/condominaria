@@ -29,7 +29,7 @@ import { AdminShell } from '../components/AdminShell';
 import { useAdminRouteContext } from '../components/AdminProtectedRoute';
 import { usePageTitle } from '../hooks/usePageTitle';
 
-function listaSeguraAdminGovernanca<T = any>(valor: unknown): T[] {
+function listaSeguraAdminGovernanca<T>(valor: T[] | null | undefined): T[] {
   return Array.isArray(valor) ? (valor as T[]) : [];
 }
 
@@ -1555,7 +1555,7 @@ confirmado = false,
     if (acao === 'encerrar' && confirmado === false) {
       const pautaVinculada = listaSeguraAdminGovernanca(
         assembleiaDetalhe?.pautas,
-      ).find((pauta: any) => pauta.votacao?.id === votacaoId);
+      ).find((pauta) => pauta.votacao?.id === votacaoId);
 
       setErroAcao('');
       setConfirmacaoEncerramentoVotacao({
