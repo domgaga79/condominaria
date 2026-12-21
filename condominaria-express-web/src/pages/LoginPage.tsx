@@ -9,6 +9,7 @@ CloudOff,
 } from 'lucide-react';
 import {
   type FormEvent,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -17,7 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { ApiError, apiRequest } from '../lib/api';
-import { setToken } from '../lib/auth';
+import { getToken, setToken } from '../lib/auth';
 import type { LoginResponse } from '../types/api';
 import { DemoLoginProfiles } from '../components/DemoLoginProfiles';
 
@@ -75,6 +76,10 @@ function mensagemErroLogin(error: unknown) {
 
   return 'Não foi possível realizar o login. Confira seus dados e tente novamente.';
 }
+
+// O Vite inclui estes valores no JS público. Use somente contas de demonstração.
+const adminDemo = String(import.meta.env.VITE_DEMO_EMAIL_ADMIN ?? '').trim().toLowerCase();
+const senhaPublicaDemo = String(import.meta.env.VITE_DEMO_PUBLIC_PASSWORD ?? '');
 
 export function LoginPage() {
   // Ajuste visual do login comercial.
@@ -185,27 +190,46 @@ export function LoginPage() {
     const emailNormalizado = email.trim().toLowerCase();
 
     setEmail(emailNormalizado);
+    await autenticar(emailNormalizado, senha, false);
+  }
+
+  const ocupado = useRef(false);
+  const autenticar = useCallback(async (conta: string, chave: string, demo: boolean) => {
+    if (ocupado.current || !online) return;
+    ocupado.current = true;
     setErro('');
     setEnviando(true);
-
     try {
       const resposta = await apiRequest<LoginResponse>('/auth/login', {
         method: 'POST',
         auth: false,
-        body: JSON.stringify({
-          email: emailNormalizado,
-          senha,
-        }),
+        body: JSON.stringify({ email: conta, senha: chave }),
       });
-
+      if (!resposta.access_token) throw new Error('Sessão indisponível.');
       setToken(resposta.access_token);
-      navigate('/dashboard', { replace: true });
+      navigate(demo && conta === adminDemo ? '/admin' : '/dashboard', { replace: true });
     } catch (error) {
       setErro(mensagemErroLogin(error));
     } finally {
+      ocupado.current = false;
       setEnviando(false);
     }
-  }
+  }, [navigate, online]);
+
+  const tentouDemo = useRef(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('demo') !== 'admin' || tentouDemo.current) return;
+    if (!online || !adminDemo || !senhaPublicaDemo) return;
+    tentouDemo.current = true;
+    url.searchParams.delete('demo');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    if (getToken()) {
+      navigate('/dashboard', { replace: true });
+      return;
+    }
+    void autenticar(adminDemo, senhaPublicaDemo, true);
+  }, [autenticar, navigate, online]);
 
   return (
     <main className="login-page-compact flex h-[100svh] min-h-[100svh] items-center justify-center overflow-hidden bg-gradient-to-br from-orange-50 via-white to-slate-100 px-3 py-3 sm:px-4">
@@ -289,11 +313,19 @@ export function LoginPage() {
             <div className="login-demo-layout" data-login-demo-layout="true">
             <aside className="login-demo-layout__profiles" aria-label="Perfis demo de acesso">
               <DemoLoginProfiles
-                          onSelectProfile={(emailDemo) => {
-                            setEmail(emailDemo);
-                            setSenha('');
-                          }}
-                        />
+                disabled={enviando || !online}
+                imediato={Boolean(senhaPublicaDemo)}
+                onSelectProfile={(emailDemo) => {
+                  const conta = emailDemo.trim().toLowerCase();
+                  if (senhaPublicaDemo) {
+                    void autenticar(conta, senhaPublicaDemo, true);
+                  } else {
+                    setEmail(conta);
+                    setSenha('');
+                    senhaRef.current?.focus();
+                  }
+                }}
+              />
             </aside>
 
             <div className="login-demo-layout__form">
