@@ -47,10 +47,12 @@ const perfisDemo = [
 ];
 
 interface DemoLoginProfilesProps {
+  disabled?: boolean;
+  imediato?: boolean;
   onSelectProfile: (email: string) => void;
 }
 
-export function DemoLoginProfiles({ onSelectProfile }: DemoLoginProfilesProps) {
+export function DemoLoginProfiles({ onSelectProfile, disabled = false, imediato = false }: DemoLoginProfilesProps) {
   const perfisDisponiveis = perfisDemo.filter((perfil) => perfil.email?.trim());
 
   if (!perfisDisponiveis.length) {
@@ -64,7 +66,7 @@ export function DemoLoginProfiles({ onSelectProfile }: DemoLoginProfilesProps) {
         <h2>Escolha um perfil demo</h2>
         <p>
           Use os acessos abaixo para apresentar o Condominaria Express por tipo de
-          usuário. Informe a senha do perfil para continuar.
+          usuário. {imediato ? 'Escolha um perfil para entrar.' : 'Informe a senha do perfil para continuar.'}
         </p>
       </div>
 
@@ -72,10 +74,11 @@ export function DemoLoginProfiles({ onSelectProfile }: DemoLoginProfilesProps) {
         {perfisDisponiveis.map((perfil) => (
           <button
             key={perfil.email}
+            disabled={disabled}
             type="button"
             className="demo-login-card"
             onClick={() => onSelectProfile(perfil.email)}
-            title={`Preencher login de ${perfil.papel}`}
+            title={`${imediato ? "Entrar como" : "Preencher login de"} ${perfil.papel}`}
           >
             <span className="demo-login-card__role">{perfil.papel}</span>
             <strong className="demo-login-card__email" title={perfil.email}>{perfil.email}</strong>
@@ -85,7 +88,7 @@ export function DemoLoginProfiles({ onSelectProfile }: DemoLoginProfilesProps) {
       </div>
 
       <p className="demo-login-panel__note">
-        Clique em um perfil para preencher o e-mail.
+        {imediato ? 'O acesso usa dados demonstrativos.' : 'Clique em um perfil para preencher o e-mail.'}
       </p>
     </section>
   );
