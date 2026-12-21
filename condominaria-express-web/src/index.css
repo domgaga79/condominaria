@@ -3027,3 +3027,21 @@ main h4 {
   color: white;
   font-weight: 700;
 }
+
+
+/* BACURI-SCROLLBAR-V2 */
+@media screen {
+    html { scrollbar-gutter: stable; }
+}
+@media screen {
+    @supports not (scrollbar-gutter: stable) {
+        html { overflow-y: scroll; }
+    }
+}
+
+@media screen {
+    .admin-shell-root .admin-mobile-menu-panel {
+        scrollbar-gutter: stable;
+    }
+}
+
