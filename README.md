@@ -35,3 +35,26 @@ Execute `npm ci` e `npm run build` em `condominaria-express-web/` para gerar o p
 ## Integração contínua
 
 O CI valida o schema Prisma, gera o client e compila a API NestJS; também compila o portal React/Vite e roda ESLint. Usa Node.js 22 e os arquivos de lock. A URL do banco é fictícia, apenas para validar o schema, sem conexão ou migrações. Não executa o smoke HTTP, não publica o portal e não realiza deploy. Consulte [GitHub Actions](https://github.com/domgaga79/condominaria/actions/workflows/ci.yml) para acompanhar os resultados.
+
+
+<!-- BACURI-COPYRIGHT-BEGIN -->
+
+## Direitos autorais e licenciamento
+
+**Copyright (c) 2026 Bacuri Digital - Iuri Abreu Garcia.**
+
+Todos os direitos reservados sobre o codigo
+proprietario de titularidade de seus autores.
+
+O uso comercial do codigo proprietario depende
+de autorizacao expressa ou licenciamento.
+
+Consulte [Direitos autorais](COPYRIGHT.md).
+
+Licencas de terceiros e direitos anteriormente
+concedidos permanecem respeitados.
+
+**Contratacao e demonstracoes:**
+https://bacuridigital.com
+
+<!-- BACURI-COPYRIGHT-END -->
