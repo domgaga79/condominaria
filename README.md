@@ -7,6 +7,8 @@
 
 Sistema de gestão de condomínios com painel administrativo e portal do morador. A interface usa React e Vite. A API usa NestJS e Prisma.
 
+[Conhecer a Condominaria Express](https://condominaria.bacuridigital.com/) · Selecione **Acessar demonstração** para abrir o Portal do Morador.
+
 ## Telas principais
 
 As capturas usam dados fictícios do ambiente de demonstração.
